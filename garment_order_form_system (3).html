@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garment Order Form — Production & Buyer Matrix</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome for crisp UI icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar and subtle transitions */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <i class="fa-solid fa-layer-group text-sm"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Apparel Order Matrix</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Multi-Buyer & Colour Consolidation System</p>
+        </div>
+      </div>
+
+      <!-- Quick Action Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          onclick="loadExampleData()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer"
+          title="Load 'Graphic Flower' example from Excel"
+        >
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Load Example</span>
+        </button>
+        <button
+          onclick="clearAllForm()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 transition cursor-pointer"
+          title="Start a blank order form"
+        >
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Reset / Clear</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- SECTION 1: ORDER HEADER & BUYER SETUP -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-visible">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 rounded-t-2xl flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+          <h2 class="text-base font-semibold text-slate-900">Order Setup & Buyer Allocation</h2>
+        </div>
+        <span class="text-xs font-medium text-slate-500 bg-white px-2.5 py-1 rounded-md border border-slate-200">
+          Step 1: Define Design, Buyers & Colours
+        </span>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-6">
+        <!-- Top Row: Design Name & Total Buyers -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
+          <div class="md:col-span-6">
+            <label for="design-name-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Design Name / Style No.
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                <i class="fa-solid fa-tag text-sm"></i>
+              </span>
+              <input
+                type="text"
+                id="design-name-input"
+                placeholder="e.g., Graphic Flower"
+                oninput="updateDesignName(this.value)"
+                class="w-full pl-10 pr-4 py-2.5 text-sm font-medium text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+              />
+            </div>
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Number of Buyers
+            </label>
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+              <span id="buyer-count-display" class="text-sm font-bold text-slate-800">2 Buyers</span>
+              <span class="text-xs text-slate-500">Active</span>
+            </div>
+          </div>
+
+          <div class="md:col-span-3">
+            <button
+              onclick="addBuyer()"
+              class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition cursor-pointer"
+            >
+              <i class="fa-solid fa-plus"></i>
+              <span>Add Buyer</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Buyers & Assigned Colours Grid -->
+        <div id="buyers-setup-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2">
+          <!-- Dynamically populated buyer setup cards -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: BUYER-WISE & COLOUR-WISE CONFIGURATION -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+          <h2 class="text-base font-semibold text-slate-900">Buyer-wise & Colour-wise Matrix Entry</h2>
+        </div>
+        <span class="text-xs font-medium text-slate-500 bg-white px-2.5 py-1 rounded-md border border-slate-200">
+          Step 2: Select Articles, Sizes & Quantities
+        </span>
+      </div>
+
+      <!-- Buyer Selector Tabs -->
+      <div class="px-5 pt-4 bg-slate-50/40 border-b border-slate-200 flex items-center gap-2 overflow-x-auto" id="buyer-tabs-bar">
+        <!-- Dynamically populated buyer tabs -->
+      </div>
+
+      <!-- Active Buyer Workspace -->
+      <div id="active-buyer-workspace" class="p-5 sm:p-6">
+        <!-- Dynamically populated colour tabs + configuration form + saved cards -->
+      </div>
+    </section>
+
+    <!-- SECTION 3: FINAL COMBINED DISPLAY (CONSOLIDATED BY COLOUR) -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 text-xs font-bold flex items-center justify-center">3</span>
+          <div>
+            <h2 class="text-base font-bold tracking-tight">Final Combined Order Display</h2>
+            <p class="text-xs text-slate-300">Auto-consolidated by Colour across all Buyers • Expandable Buyer-wise Breakdown</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="final-design-badge" class="px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-indigo-300">
+            Design: Graphic Flower
+          </span>
+          <button
+            onclick="copySummaryToClipboard()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+            title="Copy order summary text"
+          >
+            <i class="fa-regular fa-copy"></i>
+            <span>Copy Summary</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="final-combined-container" class="p-5 sm:p-6 space-y-6 bg-slate-50/40">
+        <!-- Dynamically populated consolidated colour cards -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Garment Production Order Form • Real-Time Matrix Consolidation</span>
+      <span>Tip: Switch between Ratio & Manual modes per colour, or copy setups across colours.</span>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    /**
+     * Constants & Predefined Options matching Excel Workflow
+     */
+    const QUICK_COLOURS = [
+      { name: 'Red', hex: '#ef4444', bg: 'bg-red-50', text: 'text-red-700', border: 'border-red-200', dot: 'bg-red-500' },
+      { name: 'Blue', hex: '#3b82f6', bg: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-200', dot: 'bg-blue-500' },
+      { name: 'Green', hex: '#10b981', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', dot: 'bg-emerald-500' },
+      { name: 'Yellow', hex: '#eab308', bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200', dot: 'bg-amber-500' },
+      { name: 'Black', hex: '#1e293b', bg: 'bg-slate-100', text: 'text-slate-800', border: 'border-slate-300', dot: 'bg-slate-900' },
+      { name: 'White', hex: '#f8fafc', bg: 'bg-white', text: 'text-slate-700', border: 'border-slate-300', dot: 'bg-slate-200 border border-slate-400' },
+    ];
+
+    const DEFAULT_ARTICLES = ['Kurta', 'Pant', 'Dupatta', 'Stole', 'Mid Pant', 'Palazzo', 'Jacket', 'Sharara'];
+
+    const ARTICLE_PRESETS = [
+      { label: '2-Pc: Kurta + Pant', articles: ['Kurta', 'Pant'] },
+      { label: '3-Pc: Kurta + Pant + Dupatta', articles: ['Kurta', 'Pant', 'Dupatta'] },
+    ];
+
+    const SIZE_CATEGORIES = {
+      Common: ['S', 'M', 'L', 'XL', '2XL', '3XL'],
+      Number: ['36', '38', '40', '42', '44', '46'],
+      Basic: ['Free Size', 'XS', 'S', 'M', 'L', 'XL'],
+    };
+
+    /**
+     * Global Application State
+     */
+    let state = {
+      designName: 'Graphic Flower',
+      buyers: [],
+      activeBuyerId: null,
+      activeColourByBuyer: {},
+      openColourDropdownBuyerId: null,
+      customArticles: [],
+      expandedFinalColours: {},
+    };
+
+    /**
+     * Utility: Escape HTML to prevent injection & attribute breaks
+     */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Utility: Toast Notification Banner
+     */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colors =
+        type === 'error'
+          ? 'bg-red-600 text-white'
+          : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-emerald-600 text-white';
+      toast.className = `px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-lg ${colors} fade-in pointer-events-auto`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 2600);
+    }
+
+    /**
+     * Utility: Colour Badge Styles
+     */
+    function getColourStyle(colourName) {
+      const found = QUICK_COLOURS.find((c) => c.name.toLowerCase() === String(colourName).toLowerCase());
+      if (found) return found;
+      return {
+        name: colourName,
+        bg: 'bg-indigo-50',
+        text: 'text-indigo-700',
+        border: 'border-indigo-200',
+        dot: 'bg-indigo-500',
+      };
+    }
+
+    /**
+     * Factory: Create a default configuration for a Buyer + Colour
+     */
+    function createDefaultColourConfig(colourName) {
+      const sizes = ['S', 'M', 'L', 'XL'];
+      const ratios = { S: 1, M: 1, L: 1, XL: 1 };
+      const articles = ['Kurta', 'Pant', 'Dupatta'];
+      const manualMatrix = {};
+      const perArticleSizes = {};
+      articles.forEach((art) => {
+        manualMatrix[art] = {};
+        perArticleSizes[art] = {
+          category: 'Common',
+          sizes: [...sizes],
+        };
+        sizes.forEach((sz) => {
+          manualMatrix[art][sz] = '';
+        });
+      });
+
+      return {
+        colour: colourName,
+        articles,
+        articleGrouping: 'combined', // 'combined' | 'separate'
+        differentSizesPerArticle: false,
+        sizeCategory: 'Common',
+        sizes,
+        perArticleSizes,
+        mode: 'ratio',
+        ratios,
+        ratioSets: 100,
+        manualMatrix,
+        isSaved: false,
+      };
+    }
+
+    /**
+     * Helper: Ensure perArticleSizes map stays synced with cfg.articles
+     */
+    function syncPerArticleSizes(cfg) {
+      if (!cfg.perArticleSizes) cfg.perArticleSizes = {};
+      cfg.articles.forEach((art) => {
+        if (!cfg.perArticleSizes[art]) {
+          cfg.perArticleSizes[art] = {
+            category: cfg.sizeCategory || 'Common',
+            sizes: [...(cfg.sizes || ['S', 'M', 'L', 'XL'])],
+          };
+        }
+      });
+    }
+
+    /**
+     * Helper: Get active sizes for a specific article (supports same vs different sizes per article)
+     */
+    function getArticleSizes(cfg, article) {
+      if (cfg.differentSizesPerArticle) {
+        syncPerArticleSizes(cfg);
+        return cfg.perArticleSizes[article]?.sizes || cfg.sizes;
+      }
+      return cfg.sizes;
+    }
+
+    /**
+     * Helper: Get union of all active sizes across selected articles in a config
+     */
+    function getUnionConfigSizes(cfg) {
+      if (!cfg.differentSizesPerArticle) {
+        return [...cfg.sizes];
+      }
+      syncPerArticleSizes(cfg);
+      const all = [];
+      cfg.articles.forEach((art) => {
+        const list = cfg.perArticleSizes[art]?.sizes || [];
+        list.forEach((sz) => {
+          if (!all.includes(sz)) all.push(sz);
+        });
+      });
+      return all.length > 0 ? all : [...cfg.sizes];
+    }
+
+    /**
+     * Load Pre-configured Example Data matching Excel ("Graphic Flower")
+     */
+    function loadExampleData(silent = false) {
+      state = {
+        designName: 'Graphic Flower',
+        buyers: [
+          {
+            id: 'buyer-1',
+            name: 'Pratham',
+            configs: [
+              {
+                colour: 'Red',
+                articles: ['Kurta', 'Pant', 'Dupatta'],
+                articleGrouping: 'combined',
+                differentSizesPerArticle: false,
+                sizeCategory: 'Common',
+                sizes: ['S', 'M', 'L'],
+                perArticleSizes: {
+                  Kurta: { category: 'Common', sizes: ['S', 'M', 'L'] },
+                  Pant: { category: 'Common', sizes: ['S', 'M', 'L'] },
+                  Dupatta: { category: 'Common', sizes: ['S', 'M', 'L'] },
+                },
+                mode: 'ratio',
+                ratios: { S: 1, M: 1, L: 1 },
+                ratioSets: 100,
+                manualMatrix: {
+                  Kurta: { S: 100, M: 100, L: 100 },
+                  Pant: { S: 100, M: 100, L: 100 },
+                  Dupatta: { S: 100, M: 100, L: 100 },
+                },
+                isSaved: true,
+              },
+              {
+                colour: 'Blue',
+                articles: ['Kurta', 'Pant', 'Dupatta'],
+                articleGrouping: 'combined',
+                differentSizesPerArticle: false,
+                sizeCategory: 'Common',
+                sizes: ['S', 'M', 'L', 'XL'],
+                perArticleSizes: {
+                  Kurta: { category: 'Common', sizes: ['S', 'M', 'L', 'XL'] },
+                  Pant: { category: 'Common', sizes: ['S', 'M', 'L', 'XL'] },
+                  Dupatta: { category: 'Common', sizes: ['S', 'M', 'L', 'XL'] },
+                },
+                mode: 'manual',
+                ratios: { S: 1, M: 1, L: 1, XL: 1 },
+                ratioSets: 100,
+                manualMatrix: {
+                  Kurta: { S: 100, M: 100, L: 100, XL: 100 },
+                  Pant: { S: 90, M: 90, L: 90, XL: 100 },
+                  Dupatta: { S: 100, M: 100, L: 100, XL: 100 },
+                },
+                isSaved: false,
+              },
+            ],
+          },
+          {
+            id: 'buyer-2',
+            name: 'GVT',
+            configs: [
+              {
+                colour: 'Blue',
+                articles: ['Kurta', 'Pant', 'Dupatta'],
+                articleGrouping: 'combined',
+                differentSizesPerArticle: false,
+                sizeCategory: 'Common',
+                sizes: ['S', 'M', 'L', 'XL'],
+                perArticleSizes: {
+                  Kurta: { category: 'Common', sizes: ['S', 'M', 'L', 'XL'] },
+                  Pant: { category: 'Common', sizes: ['S', 'M', 'L', 'XL'] },
+                  Dupatta: { category: 'Common', sizes: ['S', 'M', 'L', 'XL'] },
+                },
+                mode: 'ratio',
+                ratios: { S: 1, M: 1, L: 1, XL: 1 },
+                ratioSets: 50,
+                manualMatrix: {
+                  Kurta: { S: 50, M: 50, L: 50, XL: 50 },
+                  Pant: { S: 50, M: 50, L: 50, XL: 50 },
+                  Dupatta: { S: 50, M: 50, L: 50, XL: 50 },
+                },
+                isSaved: true,
+              },
+            ],
+          },
+        ],
+        activeBuyerId: 'buyer-1',
+        activeColourByBuyer: {
+          'buyer-1': 'Blue',
+          'buyer-2': 'Blue',
+        },
+        openColourDropdownBuyerId: null,
+        customArticles: [],
+        expandedFinalColours: {
+          Blue: true,
+        },
+      };
+
+      renderAll();
+      if (!silent) showToast('Loaded "Graphic Flower" example data');
+    }
+
+    /**
+     * Reset / Clear All Form Data
+     */
+    function clearAllForm() {
+      const defaultBuyerId = 'buyer-' + Date.now();
+      state = {
+        designName: '',
+        buyers: [
+          {
+            id: defaultBuyerId,
+            name: 'Buyer 1',
+            configs: [createDefaultColourConfig('Red')],
+          },
+        ],
+        activeBuyerId: defaultBuyerId,
+        activeColourByBuyer: {
+          [defaultBuyerId]: 'Red',
+        },
+        openColourDropdownBuyerId: null,
+        customArticles: [],
+        expandedFinalColours: {},
+      };
+      renderAll();
+      showToast('Form cleared for a new order', 'info');
+    }
+
+    /**
+     * Step 1 Handlers: Design Name & Buyers Management
+     */
+    function updateDesignName(val) {
+      state.designName = val;
+      const badge = document.getElementById('final-design-badge');
+      if (badge) {
+        badge.textContent = `Design: ${val.trim() || 'Untitled Design'}`;
+      }
+    }
+
+    function addBuyer() {
+      const newId = 'buyer-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+      const nextNum = state.buyers.length + 1;
+      const defaultCol = QUICK_COLOURS[(nextNum - 1) % QUICK_COLOURS.length].name;
+
+      state.buyers.push({
+        id: newId,
+        name: `Buyer ${nextNum}`,
+        configs: [createDefaultColourConfig(defaultCol)],
+      });
+      state.activeBuyerId = newId;
+      state.activeColourByBuyer[newId] = defaultCol;
+
+      renderAll();
+      showToast(`Added Buyer ${nextNum}`);
+    }
+
+    function removeBuyer(buyerId) {
+      if (state.buyers.length <= 1) {
+        showToast('At least 1 buyer is required', 'error');
+        return;
+      }
+      state.buyers = state.buyers.filter((b) => b.id !== buyerId);
+      delete state.activeColourByBuyer[buyerId];
+      if (state.activeBuyerId === buyerId) {
+        state.activeBuyerId = state.buyers[0].id;
+      }
+      renderAll();
+      showToast('Buyer removed', 'info');
+    }
+
+    function updateBuyerName(buyerId, newName) {
+      const buyer = state.buyers.find((b) => b.id === buyerId);
+      if (!buyer) return;
+      buyer.name = newName;
+      renderBuyerTabs();
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    /**
+     * Helper: Retrieve active colour config object for a buyer
+     */
+    function getActiveConfig(buyerId, colourName) {
+      const buyer = state.buyers.find((b) => b.id === buyerId);
+      if (!buyer) return null;
+      return buyer.configs.find((c) => c.colour === colourName) || null;
+    }
+
+    /**
+     * Helper: Ensure an article has initialized entries in manualMatrix and perArticleSizes
+     */
+    function ensureArticleMatrixInitialized(cfg, article) {
+      if (!cfg.manualMatrix) cfg.manualMatrix = {};
+      if (!cfg.manualMatrix[article]) cfg.manualMatrix[article] = {};
+      syncPerArticleSizes(cfg);
+      const artSizes = getArticleSizes(cfg, article);
+      artSizes.forEach((sz) => {
+        if (cfg.ratios[sz] === undefined) cfg.ratios[sz] = 1;
+        if (cfg.manualMatrix[article][sz] === undefined) {
+          cfg.manualMatrix[article][sz] = '';
+        }
+      });
+    }
+
+    /**
+     * Buyer Multi-Select Colour Dropdown & Colour Toggle Handlers
+     */
+    function toggleColourDropdown(buyerId, event) {
+      if (event) event.stopPropagation();
+      state.openColourDropdownBuyerId =
+        state.openColourDropdownBuyerId === buyerId ? null : buyerId;
+      renderBuyersSetup();
+    }
+
+    function toggleBuyerColour(buyerId, colourName) {
+      const buyer = state.buyers.find((b) => b.id === buyerId);
+      if (!buyer) return;
+
+      const existingIdx = buyer.configs.findIndex(
+        (c) => c.colour.toLowerCase() === colourName.toLowerCase()
+      );
+
+      if (existingIdx !== -1) {
+        if (buyer.configs.length <= 1) {
+          showToast('At least 1 colour is required per buyer', 'error');
+          return;
+        }
+        const removedColour = buyer.configs[existingIdx].colour;
+        buyer.configs.splice(existingIdx, 1);
+        if (state.activeColourByBuyer[buyerId] === removedColour) {
+          state.activeColourByBuyer[buyerId] = buyer.configs[0].colour;
+        }
+      } else {
+        const newCfg = createDefaultColourConfig(colourName);
+        buyer.configs.push(newCfg);
+        state.activeColourByBuyer[buyerId] = colourName;
+      }
+
+      renderBuyersSetup();
+      renderBuyerTabs();
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    function addCustomColourToBuyer(buyerId) {
+      const input = document.getElementById(`custom-colour-input-${buyerId}`);
+      if (!input) return;
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      const formatted = raw.charAt(0).toUpperCase() + raw.slice(1);
+      const buyer = state.buyers.find((b) => b.id === buyerId);
+      if (!buyer) return;
+
+      if (!buyer.configs.some((c) => c.colour.toLowerCase() === formatted.toLowerCase())) {
+        buyer.configs.push(createDefaultColourConfig(formatted));
+        state.activeColourByBuyer[buyerId] = formatted;
+        showToast(`Added colour "${formatted}"`);
+      } else {
+        state.activeColourByBuyer[buyerId] = formatted;
+      }
+
+      input.value = '';
+      renderBuyersSetup();
+      renderBuyerTabs();
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    /**
+     * Active Buyer & Active Colour Selection Handlers
+     */
+    function selectActiveBuyer(buyerId) {
+      state.activeBuyerId = buyerId;
+      renderBuyerTabs();
+      renderActiveBuyerWorkspace();
+    }
+
+    function selectActiveColour(buyerId, colourName) {
+      state.activeColourByBuyer[buyerId] = colourName;
+      renderActiveBuyerWorkspace();
+    }
+
+    function copyFromPreviousColour(buyerId, targetColour, sourceColour) {
+      const buyer = state.buyers.find((b) => b.id === buyerId);
+      if (!buyer) return;
+      const sourceCfg = buyer.configs.find((c) => c.colour === sourceColour);
+      const targetIdx = buyer.configs.findIndex((c) => c.colour === targetColour);
+      if (!sourceCfg || targetIdx === -1) return;
+
+      const cloned = JSON.parse(JSON.stringify(sourceCfg));
+      cloned.colour = targetColour;
+      cloned.isSaved = false;
+      buyer.configs[targetIdx] = cloned;
+
+      renderBuyerTabs();
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+      showToast(`Copied settings from ${sourceColour} to ${targetColour}`);
+    }
+
+    /**
+     * Step 1 & Step 2 Grouping & Per-Article Size Handlers
+     */
+    function setArticleGrouping(buyerId, colourName, grouping) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg) return;
+      cfg.articleGrouping = grouping;
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    function setDifferentSizesMode(buyerId, colourName, isDifferent) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg) return;
+      cfg.differentSizesPerArticle = !!isDifferent;
+      if (cfg.differentSizesPerArticle) {
+        syncPerArticleSizes(cfg);
+        cfg.articles.forEach((art) => ensureArticleMatrixInitialized(cfg, art));
+      }
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    function selectArticleSizeCategory(buyerId, colourName, article, category) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg || !SIZE_CATEGORIES[category]) return;
+      syncPerArticleSizes(cfg);
+      const defaultScale = SIZE_CATEGORIES[category].slice(0, 4);
+      cfg.perArticleSizes[article] = {
+        category,
+        sizes: [...defaultScale],
+      };
+      ensureArticleMatrixInitialized(cfg, article);
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    function toggleArticleSize(buyerId, colourName, article, size) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg) return;
+      syncPerArticleSizes(cfg);
+      const entry = cfg.perArticleSizes[article];
+      if (!entry) return;
+
+      const idx = entry.sizes.indexOf(size);
+      if (idx !== -1) {
+        if (entry.sizes.length <= 1) {
+          showToast(`At least 1 size is required for ${article}`, 'error');
+          return;
+        }
+        entry.sizes.splice(idx, 1);
+      } else {
+        const masterScale = SIZE_CATEGORIES[entry.category] || [];
+        entry.sizes.push(size);
+        entry.sizes.sort((a, b) => {
+          const ia = masterScale.indexOf(a);
+          const ib = masterScale.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          return 0;
+        });
+        ensureArticleMatrixInitialized(cfg, article);
+      }
+
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    function toggleArticle(buyerId, colourName, article) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg) return;
+      const idx = cfg.articles.indexOf(article);
+      if (idx !== -1) {
+        if (cfg.articles.length <= 1) {
+          showToast('At least 1 article must be selected', 'error');
+          return;
+        }
+        cfg.articles.splice(idx, 1);
+      } else {
+        cfg.articles.push(article);
+        ensureArticleMatrixInitialized(cfg, article);
+      }
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    function selectAllArticles(buyerId, colourName) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg) return;
+      const allAvailable = [...DEFAULT_ARTICLES, ...state.customArticles];
+      cfg.articles = [...allAvailable];
+      cfg.articles.forEach((art) => ensureArticleMatrixInitialized(cfg, art));
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    function clearAllArticles(buyerId, colourName) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg) return;
+      cfg.articles = [DEFAULT_ARTICLES[0]];
+      ensureArticleMatrixInitialized(cfg, DEFAULT_ARTICLES[0]);
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+      showToast(`Kept "${DEFAULT_ARTICLES[0]}" (minimum 1 required)`, 'info');
+    }
+
+    function applyArticlePreset(buyerId, colourName, presetArticles) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg || !Array.isArray(presetArticles) || presetArticles.length === 0) return;
+      cfg.articles = [...presetArticles];
+      cfg.articles.forEach((art) => ensureArticleMatrixInitialized(cfg, art));
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    function addCustomArticle(buyerId, colourName) {
+      const input = document.getElementById('custom-article-input');
+      if (!input) return;
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      const formatted = raw.charAt(0).toUpperCase() + raw.slice(1);
+      const allKnown = [...DEFAULT_ARTICLES, ...state.customArticles];
+      if (!allKnown.some((a) => a.toLowerCase() === formatted.toLowerCase())) {
+        state.customArticles.push(formatted);
+      }
+
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (cfg && !cfg.articles.includes(formatted)) {
+        cfg.articles.push(formatted);
+        ensureArticleMatrixInitialized(cfg, formatted);
+      }
+
+      input.value = '';
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+      showToast(`Added custom article "${formatted}"`);
+    }
+
+    function selectSizeCategory(buyerId, colourName, category) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg || !SIZE_CATEGORIES[category]) return;
+
+      cfg.sizeCategory = category;
+      const defaultScale = SIZE_CATEGORIES[category].slice(0, 4);
+      cfg.sizes = [...defaultScale];
+
+      cfg.sizes.forEach((sz) => {
+        if (cfg.ratios[sz] === undefined) cfg.ratios[sz] = 1;
+        cfg.articles.forEach((art) => {
+          if (!cfg.manualMatrix[art]) cfg.manualMatrix[art] = {};
+          if (cfg.manualMatrix[art][sz] === undefined) {
+            cfg.manualMatrix[art][sz] = '';
+          }
+        });
+      });
+
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    function toggleSize(buyerId, colourName, size) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg) return;
+
+      const idx = cfg.sizes.indexOf(size);
+      if (idx !== -1) {
+        if (cfg.sizes.length <= 1) {
+          showToast('At least 1 size must be selected', 'error');
+          return;
+        }
+        cfg.sizes.splice(idx, 1);
+      } else {
+        const masterScale = SIZE_CATEGORIES[cfg.sizeCategory] || [];
+        cfg.sizes.push(size);
+        cfg.sizes.sort((a, b) => {
+          const ia = masterScale.indexOf(a);
+          const ib = masterScale.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          return 0;
+        });
+
+        if (cfg.ratios[size] === undefined) cfg.ratios[size] = 1;
+        cfg.articles.forEach((art) => {
+          if (!cfg.manualMatrix[art]) cfg.manualMatrix[art] = {};
+          if (cfg.manualMatrix[art][size] === undefined) {
+            cfg.manualMatrix[art][size] = '';
+          }
+        });
+      }
+
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    /**
+     * Step 3: Ratio Mode & Manual Mode Handlers
+     */
+    function switchQuantityMode(buyerId, colourName, newMode) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg || cfg.mode === newMode) return;
+
+      if (newMode === 'manual') {
+        cfg.articles.forEach((art) => {
+          if (!cfg.manualMatrix[art]) cfg.manualMatrix[art] = {};
+          const artSizes = getArticleSizes(cfg, art);
+          artSizes.forEach((sz) => {
+            if (cfg.manualMatrix[art][sz] === undefined || cfg.manualMatrix[art][sz] === null) {
+              cfg.manualMatrix[art][sz] = '';
+            }
+          });
+        });
+      }
+
+      cfg.mode = newMode;
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    function updateRatioString(buyerId, colourName, rawStr) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg) return;
+
+      const unionSizes = getUnionConfigSizes(cfg);
+      const parts = rawStr
+        .split(':')
+        .map((p) => parseInt(p.trim(), 10))
+        .filter((n) => !isNaN(n) && n >= 0);
+
+      if (parts.length > 0) {
+        unionSizes.forEach((sz, idx) => {
+          cfg.ratios[sz] = parts[idx] !== undefined ? parts[idx] : parts[parts.length - 1];
+        });
+      }
+
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    function updateSingleSizeRatio(buyerId, colourName, size, val) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg) return;
+      cfg.ratios[size] = Math.max(0, parseInt(val, 10) || 0);
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    function updateRatioSets(buyerId, colourName, val) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg) return;
+      cfg.ratioSets = Math.max(0, parseInt(val, 10) || 0);
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    function updateManualCell(buyerId, colourName, article, size, val) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg) return;
+      const trimmed = String(val).trim();
+      if (!cfg.manualMatrix[article]) cfg.manualMatrix[article] = {};
+      if (trimmed === '') {
+        cfg.manualMatrix[article][size] = '';
+      } else {
+        cfg.manualMatrix[article][size] = Math.max(0, parseInt(trimmed, 10) || 0);
+      }
+
+      const computed = computeConfigMatrix(cfg);
+      const rowEl = document.getElementById(`manual-row-total-${article}`);
+      if (rowEl) rowEl.textContent = computed.rowTotals[article];
+
+      computed.unionSizes.forEach((sz) => {
+        const colEl = document.getElementById(`manual-col-total-${sz}`);
+        if (colEl) colEl.textContent = computed.colTotals[sz];
+      });
+
+      const grandEl = document.getElementById('manual-grand-total');
+      if (grandEl) grandEl.textContent = computed.grandTotal;
+
+      renderFinalCombinedDisplay();
+    }
+
+    function clearManualMatrixCells(buyerId, colourName) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg) return;
+      cfg.articles.forEach((art) => {
+        cfg.manualMatrix[art] = {};
+        const artSizes = getArticleSizes(cfg, art);
+        artSizes.forEach((sz) => {
+          cfg.manualMatrix[art][sz] = '';
+        });
+      });
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+      showToast('Cleared manual fields', 'info');
+    }
+
+    function saveColourConfig(buyerId, colourName) {
+      const buyer = state.buyers.find((b) => b.id === buyerId);
+      if (!buyer) return;
+      const cfg = buyer.configs.find((c) => c.colour === colourName);
+      if (!cfg) return;
+
+      cfg.isSaved = true;
+
+      const nextUnsaved = buyer.configs.find((c) => !c.isSaved);
+      if (nextUnsaved) {
+        state.activeColourByBuyer[buyerId] = nextUnsaved.colour;
+      }
+
+      renderBuyerTabs();
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+      showToast(`Saved ${colourName} to ${buyer.name}'s order list`);
+    }
+
+    function editColourConfig(buyerId, colourName) {
+      const cfg = getActiveConfig(buyerId, colourName);
+      if (!cfg) return;
+      cfg.isSaved = false;
+      state.activeColourByBuyer[buyerId] = colourName;
+      renderBuyerTabs();
+      renderActiveBuyerWorkspace();
+    }
+
+    function removeColourFromBuyer(buyerId, colourName) {
+      const buyer = state.buyers.find((b) => b.id === buyerId);
+      if (!buyer) return;
+      if (buyer.configs.length <= 1) {
+        showToast('At least 1 colour is required per buyer', 'error');
+        return;
+      }
+      buyer.configs = buyer.configs.filter((c) => c.colour !== colourName);
+      if (state.activeColourByBuyer[buyerId] === colourName) {
+        state.activeColourByBuyer[buyerId] = buyer.configs[0].colour;
+      }
+      renderAll();
+      showToast(`Removed ${colourName}`, 'info');
+    }
+
+    function toggleFinalColourExpand(colourName) {
+      state.expandedFinalColours[colourName] = !state.expandedFinalColours[colourName];
+      renderFinalCombinedDisplay();
+    }
+
+    /**
+     * Matrix Calculation Engine (Supports Shared Sizes & Different Sizes per Article)
+     */
+    function computeConfigMatrix(cfg) {
+      const matrix = {};
+      const rowTotals = {};
+      const colTotals = {};
+      const unionSizes = getUnionConfigSizes(cfg);
+      let grandTotal = 0;
+
+      unionSizes.forEach((sz) => {
+        colTotals[sz] = 0;
+      });
+
+      cfg.articles.forEach((art) => {
+        matrix[art] = {};
+        rowTotals[art] = 0;
+        const allowedSizes = getArticleSizes(cfg, art);
+
+        unionSizes.forEach((sz) => {
+          if (!allowedSizes.includes(sz)) {
+            matrix[art][sz] = null; // Not applicable for this article
+            return;
+          }
+
+          let qty = 0;
+          if (cfg.mode === 'ratio') {
+            const r = Number(cfg.ratios[sz] ?? 1);
+            const sets = Number(cfg.ratioSets ?? 0);
+            qty = r * sets;
+          } else {
+            const rawVal = cfg.manualMatrix?.[art]?.[sz];
+            qty = rawVal === '' || rawVal === undefined || rawVal === null ? 0 : Number(rawVal) || 0;
+          }
+          matrix[art][sz] = qty;
+          rowTotals[art] += qty;
+          colTotals[sz] += qty;
+          grandTotal += qty;
+        });
+      });
+
+      return { matrix, rowTotals, colTotals, grandTotal, unionSizes };
+    }
+
+    /**
+     * Consolidate Quantities by Colour across All Buyers
+     */
+    function buildConsolidatedByColour() {
+      const map = new Map();
+
+      state.buyers.forEach((buyer) => {
+        buyer.configs.forEach((cfg) => {
+          const key = cfg.colour.trim();
+          const computed = computeConfigMatrix(cfg);
+
+          if (!map.has(key)) {
+            map.set(key, {
+              colour: key,
+              articles: [],
+              sizes: [],
+              matrix: {},
+              rowTotals: {},
+              colTotals: {},
+              grandTotal: 0,
+              buyerBreakdown: [],
+            });
+          }
+
+          const group = map.get(key);
+
+          cfg.articles.forEach((art) => {
+            if (!group.articles.includes(art)) {
+              group.articles.push(art);
+            }
+          });
+
+          computed.unionSizes.forEach((sz) => {
+            if (!group.sizes.includes(sz)) {
+              group.sizes.push(sz);
+            }
+          });
+
+          cfg.articles.forEach((art) => {
+            if (!group.matrix[art]) group.matrix[art] = {};
+            if (group.rowTotals[art] === undefined) group.rowTotals[art] = 0;
+
+            computed.unionSizes.forEach((sz) => {
+              const rawCell = computed.matrix[art][sz];
+              const val = rawCell === null || rawCell === undefined ? 0 : rawCell;
+              group.matrix[art][sz] = (group.matrix[art][sz] || 0) + val;
+              group.rowTotals[art] += val;
+              group.colTotals[sz] = (group.colTotals[sz] || 0) + val;
+              group.grandTotal += val;
+            });
+          });
+
+          group.buyerBreakdown.push({
+            buyerId: buyer.id,
+            buyerName: buyer.name || 'Unnamed Buyer',
+            mode: cfg.mode,
+            articleGrouping: cfg.articleGrouping || 'combined',
+            articles: [...cfg.articles],
+            sizes: [...computed.unionSizes],
+            matrix: computed.matrix,
+            rowTotals: computed.rowTotals,
+            colTotals: computed.colTotals,
+            grandTotal: computed.grandTotal,
+          });
+        });
+      });
+
+      return Array.from(map.values());
+    }
+
+    /**
+     * Copy Consolidated Summary to Clipboard
+     */
+    function copySummaryToClipboard() {
+      const consolidated = buildConsolidatedByColour();
+      const lines = [`DESIGN: ${state.designName || 'Untitled'}`, `BUYERS (${state.buyers.length}): ${state.buyers.map((b) => b.name).join(', ')}`, ''];
+
+      consolidated.forEach((group) => {
+        lines.push(`=== COLOUR: ${group.colour.toUpperCase()} (Total: ${group.grandTotal} pcs) ===`);
+        lines.push(`Article\t${group.sizes.join('\t')}\tTotal`);
+        group.articles.forEach((art) => {
+          const rowVals = group.sizes.map((sz) => group.matrix[art]?.[sz] || 0).join('\t');
+          lines.push(`${art}\t${rowVals}\t${group.rowTotals[art] || 0}`);
+        });
+        lines.push('');
+      });
+
+      const textArea = document.createElement('textarea');
+      textArea.value = lines.join('\n');
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Consolidated order summary copied to clipboard');
+      } catch (err) {
+        showToast('Unable to copy summary', 'error');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    /**
+     * Master Render Coordinator
+     */
+    function renderAll() {
+      const designInput = document.getElementById('design-name-input');
+      if (designInput) designInput.value = state.designName;
+
+      const finalDesignBadge = document.getElementById('final-design-badge');
+      if (finalDesignBadge) finalDesignBadge.textContent = `Design: ${state.designName || 'Untitled Design'}`;
+
+      const buyerCountEl = document.getElementById('buyer-count-display');
+      if (buyerCountEl) buyerCountEl.textContent = `${state.buyers.length} ${state.buyers.length === 1 ? 'Buyer' : 'Buyers'}`;
+
+      renderBuyersSetup();
+      renderBuyerTabs();
+      renderActiveBuyerWorkspace();
+      renderFinalCombinedDisplay();
+    }
+
+    /**
+     * Render Section 1: Buyers & Colours Setup Cards (With Multi-Select Dropdown)
+     */
+    function renderBuyersSetup() {
+      const grid = document.getElementById('buyers-setup-grid');
+      if (!grid) return;
+
+      grid.innerHTML = state.buyers
+        .map((buyer, index) => {
+          const activeColours = buyer.configs.map((c) => c.colour);
+          const customColours = activeColours.filter(
+            (col) => !QUICK_COLOURS.some((qc) => qc.name.toLowerCase() === col.toLowerCase())
+          );
+          const isDropdownOpen = state.openColourDropdownBuyerId === buyer.id;
+
+          return `
+            <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3.5 transition hover:border-slate-300 relative">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 flex-1">
+                  <span class="w-6 h-6 rounded-md bg-slate-800 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    B${index + 1}
+                  </span>
+                  <input
+                    type="text"
+                    value="${escapeHtml(buyer.name)}"
+                    oninput="updateBuyerName('${buyer.id}', this.value)"
+                    placeholder="Buyer Name"
+                    class="w-full px-3 py-1.5 text-sm font-bold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                ${
+                  state.buyers.length > 1
+                    ? `<button
+                        type="button"
+                        onclick="removeBuyer('${buyer.id}')"
+                        class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                        title="Remove Buyer"
+                      >
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                      </button>`
+                    : ''
+                }
+              </div>
+
+              <!-- Multi-Select Colour Dropdown -->
+              <div class="space-y-2 relative">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-600">Select Colours for ${escapeHtml(buyer.name || 'Buyer')}:</span>
+                  <span class="text-xs font-bold text-indigo-600">${activeColours.length} Selected</span>
+                </div>
+
+                <!-- Dropdown Trigger Box -->
+                <div class="relative">
+                  <button
+                    type="button"
+                    onclick="toggleColourDropdown('${buyer.id}', event)"
+                    class="w-full min-h-[42px] px-3 py-2 bg-white border ${
+                      isDropdownOpen ? 'border-indigo-500 ring-2 ring-indigo-500/20' : 'border-slate-300 hover:border-slate-400'
+                    } rounded-xl flex items-center justify-between gap-2 text-left transition cursor-pointer"
+                  >
+                    <div class="flex flex-wrap items-center gap-1.5 flex-1">
+                      ${activeColours
+                        .map((col) => {
+                          const style = getColourStyle(col);
+                          return `
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-semibold border ${style.bg} ${style.text} ${style.border}">
+                              <span class="w-2 h-2 rounded-full ${style.dot}"></span>
+                              <span>${escapeHtml(col)}</span>
+                              ${
+                                activeColours.length > 1
+                                  ? `<span
+                                      onclick="event.stopPropagation(); toggleBuyerColour('${buyer.id}', '${escapeHtml(col)}')"
+                                      class="ml-0.5 hover:text-red-600 cursor-pointer"
+                                      title="Remove ${escapeHtml(col)}"
+                                    >&times;</span>`
+                                  : ''
+                              }
+                            </span>
+                          `;
+                        })
+                        .join('')}
+                    </div>
+                    <span class="text-slate-400 text-xs pl-1 shrink-0">
+                      <i class="fa-solid ${isDropdownOpen ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
+                    </span>
+                  </button>
+
+                  <!-- Dropdown Menu Panel -->
+                  ${
+                    isDropdownOpen
+                      ? `
+                      <div
+                        onclick="event.stopPropagation()"
+                        class="absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2.5 space-y-2 fade-in"
+                      >
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1.5">
+                          Choose Colours (Multi-Select)
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-48 overflow-y-auto">
+                          ${QUICK_COLOURS.map((qc) => {
+                            const isSelected = activeColours.some((c) => c.toLowerCase() === qc.name.toLowerCase());
+                            return `
+                              <button
+                                type="button"
+                                onclick="toggleBuyerColour('${buyer.id}', '${qc.name}')"
+                                class="flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                                  isSelected
+                                    ? `${qc.bg} ${qc.text} ${qc.border}`
+                                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                                }"
+                              >
+                                <span class="flex items-center gap-1.5">
+                                  <span class="w-2.5 h-2.5 rounded-full ${qc.dot}"></span>
+                                  <span>${qc.name}</span>
+                                </span>
+                                <i class="fa-solid ${isSelected ? 'fa-square-check' : 'fa-square text-slate-300'} text-xs"></i>
+                              </button>
+                            `;
+                          }).join('')}
+
+                          ${customColours
+                            .map((cc) => {
+                              const style = getColourStyle(cc);
+                              return `
+                                <button
+                                  type="button"
+                                  onclick="toggleBuyerColour('${buyer.id}', '${escapeHtml(cc)}')"
+                                  class="flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold border ${style.bg} ${style.text} ${style.border} cursor-pointer"
+                                >
+                                  <span class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full ${style.dot}"></span>
+                                    <span>${escapeHtml(cc)}</span>
+                                  </span>
+                                  <i class="fa-solid fa-square-check text-xs"></i>
+                                </button>
+                              `;
+                            })
+                            .join('')}
+                        </div>
+
+                        <!-- Custom Colour Input inside Dropdown -->
+                        <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                          <input
+                            type="text"
+                            id="custom-colour-input-${buyer.id}"
+                            placeholder="Add custom colour (e.g., Maroon)..."
+                            onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCustomColourToBuyer('${buyer.id}'); }"
+                            class="flex-1 px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          />
+                          <button
+                            type="button"
+                            onclick="addCustomColourToBuyer('${buyer.id}')"
+                            class="px-3 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition cursor-pointer"
+                          >
+                            + Add
+                          </button>
+                        </div>
+                      </div>
+                    `
+                      : ''
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * Render Section 2 Buyer Tabs
+     */
+    function renderBuyerTabs() {
+      const bar = document.getElementById('buyer-tabs-bar');
+      if (!bar) return;
+
+      bar.innerHTML = state.buyers
+        .map((buyer) => {
+          const isActive = buyer.id === state.activeBuyerId;
+          const savedCount = buyer.configs.filter((c) => c.isSaved).length;
+          return `
+            <button
+              type="button"
+              onclick="selectActiveBuyer('${buyer.id}')"
+              class="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap cursor-pointer ${
+                isActive
+                  ? 'border-indigo-600 text-indigo-700 bg-white rounded-t-xl'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/60 rounded-t-xl'
+              }"
+            >
+              <i class="fa-solid fa-user-tag text-xs"></i>
+              <span>${escapeHtml(buyer.name || 'Unnamed Buyer')}</span>
+              <span class="px-2 py-0.5 text-[11px] rounded-full ${
+                isActive ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700'
+              }">
+                ${savedCount}/${buyer.configs.length} Saved
+              </span>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * Render Section 2 Active Buyer Workspace (Colour Tabs + Matrix Editor + Saved List)
+     */
+    function renderActiveBuyerWorkspace() {
+      const container = document.getElementById('active-buyer-workspace');
+      if (!container) return;
+
+      const buyer = state.buyers.find((b) => b.id === state.activeBuyerId) || state.buyers[0];
+      if (!buyer) {
+        container.innerHTML = '';
+        return;
+      }
+
+      if (!state.activeColourByBuyer[buyer.id] || !buyer.configs.some((c) => c.colour === state.activeColourByBuyer[buyer.id])) {
+        state.activeColourByBuyer[buyer.id] = buyer.configs[0]?.colour;
+      }
+
+      const activeColourName = state.activeColourByBuyer[buyer.id];
+      const activeIdx = buyer.configs.findIndex((c) => c.colour === activeColourName);
+      const cfg = buyer.configs[activeIdx] || buyer.configs[0];
+      const prevCfg = activeIdx > 0 ? buyer.configs[activeIdx - 1] : null;
+
+      const allArticles = [...DEFAULT_ARTICLES, ...state.customArticles];
+      const availableSizes = SIZE_CATEGORIES[cfg.sizeCategory] || SIZE_CATEGORIES.Common;
+      const computed = computeConfigMatrix(cfg);
+      const unionSizes = computed.unionSizes;
+      const ratioStr = unionSizes.map((sz) => cfg.ratios[sz] ?? 1).join(':');
+      const savedConfigs = buyer.configs.filter((c) => c.isSaved);
+      const activeColStyle = getColourStyle(cfg.colour);
+      const isDiffSizes = !!cfg.differentSizesPerArticle;
+      if (isDiffSizes) syncPerArticleSizes(cfg);
+
+      const grouping = cfg.articleGrouping || 'combined';
+      const activeComboLabel =
+        grouping === 'combined' ? cfg.articles.join(' + ') : cfg.articles.join(', ');
+
+      container.innerHTML = `
+        <div class="space-y-6 fade-in">
+          <!-- Colour Sub-Tabs Bar + Copy Shortcut -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Colours:</span>
+              ${buyer.configs
+                .map((c) => {
+                  const style = getColourStyle(c.colour);
+                  const isSelected = c.colour === cfg.colour;
+                  return `
+                    <button
+                      type="button"
+                      onclick="selectActiveColour('${buyer.id}', '${escapeHtml(c.colour)}')"
+                      class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+                        isSelected
+                          ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                      }"
+                    >
+                      <span class="w-2.5 h-2.5 rounded-full ${style.dot}"></span>
+                      <span>${escapeHtml(c.colour)}</span>
+                      ${
+                        c.isSaved
+                          ? '<span class="px-1.5 py-0.2 text-[10px] rounded bg-emerald-500/20 text-emerald-400 font-bold">Saved</span>'
+                          : ''
+                      }
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+
+            ${
+              prevCfg
+                ? `<button
+                    type="button"
+                    onclick="copyFromPreviousColour('${buyer.id}', '${escapeHtml(cfg.colour)}', '${escapeHtml(prevCfg.colour)}')"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition cursor-pointer"
+                  >
+                    <i class="fa-regular fa-clone"></i>
+                    <span>Copy same as ${escapeHtml(prevCfg.colour)}</span>
+                  </button>`
+                : ''
+            }
+          </div>
+
+          <!-- Active Colour Editor Panel -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-6 shadow-2xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border ${activeColStyle.bg} ${activeColStyle.text} ${activeColStyle.border}">
+                  <span class="w-2.5 h-2.5 rounded-full ${activeColStyle.dot}"></span>
+                  ${escapeHtml(cfg.colour)}
+                </span>
+                <span class="text-xs font-medium text-slate-500">for ${escapeHtml(buyer.name || 'Buyer')}</span>
+              </div>
+              <span class="text-xs font-semibold ${cfg.isSaved ? 'text-emerald-600' : 'text-amber-600'}">
+                ${cfg.isSaved ? '● Saved in List (Editing updates entry)' : '● Unsaved Draft'}
+              </span>
+            </div>
+
+            <!-- STEP 1 & STEP 2 GRID -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <!-- STEP 1: MULTIPLE ARTICLES & GROUPING CHOICE -->
+              <div class="rounded-xl border border-slate-200 p-4 space-y-3.5 bg-slate-50/30">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-700">1. Select Multiple Articles</span>
+                    <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-700">
+                      ${cfg.articles.length} Selected
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onclick="selectAllArticles('${buyer.id}', '${escapeHtml(cfg.colour)}')"
+                      class="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer"
+                    >
+                      Select All
+                    </button>
+                    <button
+                      type="button"
+                      onclick="clearAllArticles('${buyer.id}', '${escapeHtml(cfg.colour)}')"
+                      class="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
+                    >
+                      Clear All
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Combine vs Separate Prompt -->
+                <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-amber-900">
+                      <i class="fa-solid fa-layer-group mr-1 text-amber-600"></i>
+                      How should selected articles be treated?
+                    </span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onclick="setArticleGrouping('${buyer.id}', '${escapeHtml(cfg.colour)}', 'combined')"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-bold border text-left transition cursor-pointer flex items-center justify-between ${
+                        grouping === 'combined'
+                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                      }"
+                    >
+                      <span>Combined Set (+)</span>
+                      ${grouping === 'combined' ? '<i class="fa-solid fa-circle-check text-xs"></i>' : ''}
+                    </button>
+                    <button
+                      type="button"
+                      onclick="setArticleGrouping('${buyer.id}', '${escapeHtml(cfg.colour)}', 'separate')"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-bold border text-left transition cursor-pointer flex items-center justify-between ${
+                        grouping === 'separate'
+                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                      }"
+                    >
+                      <span>Separate / Individual</span>
+                      ${grouping === 'separate' ? '<i class="fa-solid fa-circle-check text-xs"></i>' : ''}
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Quick Presets -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-semibold text-slate-500 mr-1">Presets:</span>
+                  ${ARTICLE_PRESETS.map((preset) => {
+                    const isExact =
+                      preset.articles.length === cfg.articles.length &&
+                      preset.articles.every((a) => cfg.articles.includes(a));
+                    return `
+                      <button
+                        type="button"
+                        onclick='applyArticlePreset("${buyer.id}", "${escapeHtml(cfg.colour)}", ${JSON.stringify(preset.articles)})'
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
+                          isExact
+                            ? 'bg-indigo-100 text-indigo-800 border-indigo-300'
+                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                        }"
+                      >
+                        ${escapeHtml(preset.label)}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Multi-Select Article Buttons -->
+                <div class="flex flex-wrap gap-2">
+                  ${allArticles
+                    .map((art) => {
+                      const active = cfg.articles.includes(art);
+                      return `
+                        <button
+                          type="button"
+                          onclick="toggleArticle('${buyer.id}', '${escapeHtml(cfg.colour)}', '${escapeHtml(art)}')"
+                          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                            active
+                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                          }"
+                        >
+                          <i class="fa-solid ${active ? 'fa-square-check' : 'fa-square text-slate-300'} text-xs"></i>
+                          <span>${escapeHtml(art)}</span>
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>
+
+                <!-- Active Selection Banner -->
+                <div class="px-3 py-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                  <span class="text-xs text-slate-600 truncate">
+                    ${grouping === 'combined' ? 'Active Combo:' : 'Separate Articles:'}
+                    <strong class="text-slate-900 ml-1">${escapeHtml(activeComboLabel)}</strong>
+                  </span>
+                  <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-slate-100 text-slate-600 shrink-0">
+                    ${grouping === 'combined' ? 'SET' : 'INDIVIDUAL'}
+                  </span>
+                </div>
+
+                <!-- Custom Article Input -->
+                <div class="flex items-center gap-2 pt-1">
+                  <input
+                    type="text"
+                    id="custom-article-input"
+                    placeholder="Custom article (e.g., Anarkali, Lehenga)..."
+                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCustomArticle('${buyer.id}', '${escapeHtml(cfg.colour)}'); }"
+                    class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <button
+                    type="button"
+                    onclick="addCustomArticle('${buyer.id}', '${escapeHtml(cfg.colour)}')"
+                    class="px-3.5 py-2 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition cursor-pointer whitespace-nowrap"
+                  >
+                    + Add Custom Article
+                  </button>
+                </div>
+              </div>
+
+              <!-- STEP 2: SELECT SIZES (SAME VS DIFFERENT PER ARTICLE) -->
+              <div class="rounded-xl border border-slate-200 p-4 space-y-4 bg-slate-50/30">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-700">2. Select Sizes</span>
+
+                  <!-- Same vs Different Sizes Toggle -->
+                  <div class="inline-flex p-1 rounded-xl bg-slate-200/70 border border-slate-200">
+                    <button
+                      type="button"
+                      onclick="setDifferentSizesMode('${buyer.id}', '${escapeHtml(cfg.colour)}', false)"
+                      class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                        !isDiffSizes ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                      }"
+                    >
+                      Same for All Articles
+                    </button>
+                    <button
+                      type="button"
+                      onclick="setDifferentSizesMode('${buyer.id}', '${escapeHtml(cfg.colour)}', true)"
+                      class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                        isDiffSizes ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                      }"
+                    >
+                      Different per Article
+                    </button>
+                  </div>
+                </div>
+
+                ${
+                  !isDiffSizes
+                    ? `
+                    <!-- SHARED SIZE SCALE FOR ALL SELECTED ARTICLES -->
+                    <div class="space-y-3">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-600">Size Scale Type:</span>
+                        <div class="inline-flex p-1 rounded-xl bg-slate-200/70 border border-slate-200">
+                          ${Object.keys(SIZE_CATEGORIES)
+                            .map((cat) => {
+                              const isCat = cfg.sizeCategory === cat;
+                              return `
+                                <button
+                                  type="button"
+                                  onclick="selectSizeCategory('${buyer.id}', '${escapeHtml(cfg.colour)}', '${cat}')"
+                                  class="px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                                    isCat
+                                      ? 'bg-white text-indigo-700 shadow-2xs'
+                                      : 'text-slate-600 hover:text-slate-900'
+                                  }"
+                                >
+                                  ${cat}
+                                </button>
+                              `;
+                            })
+                            .join('')}
+                        </div>
+                      </div>
+
+                      <div class="flex flex-wrap gap-2">
+                        ${availableSizes
+                          .map((sz) => {
+                            const active = cfg.sizes.includes(sz);
+                            return `
+                              <button
+                                type="button"
+                                onclick="toggleSize('${buyer.id}', '${escapeHtml(cfg.colour)}', '${escapeHtml(sz)}')"
+                                class="min-w-[44px] px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                                  active
+                                    ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                                }"
+                              >
+                                ${escapeHtml(sz)}
+                              </button>
+                            `;
+                          })
+                          .join('')}
+                      </div>
+
+                      <div class="text-xs text-slate-500">
+                        Active Size Scale (All Articles): <strong class="text-slate-800">${escapeHtml(cfg.sizes.join(', '))}</strong>
+                      </div>
+                    </div>
+                  `
+                    : `
+                    <!-- PER-ARTICLE DIFFERENT SIZE SELECTION -->
+                    <div class="space-y-3 max-h-[310px] overflow-y-auto pr-1">
+                      ${cfg.articles
+                        .map((art) => {
+                          const artEntry = cfg.perArticleSizes[art] || { category: 'Common', sizes: ['S', 'M', 'L'] };
+                          const artScaleSizes = SIZE_CATEGORIES[artEntry.category] || SIZE_CATEGORIES.Common;
+                          return `
+                            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2.5">
+                              <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                                  <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                                  ${escapeHtml(art)}
+                                </span>
+                                <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200">
+                                  ${Object.keys(SIZE_CATEGORIES)
+                                    .map((cat) => {
+                                      const isCat = artEntry.category === cat;
+                                      return `
+                                        <button
+                                          type="button"
+                                          onclick="selectArticleSizeCategory('${buyer.id}', '${escapeHtml(cfg.colour)}', '${escapeHtml(art)}', '${cat}')"
+                                          class="px-2 py-0.5 rounded-md text-[11px] font-bold transition cursor-pointer ${
+                                            isCat
+                                              ? 'bg-white text-indigo-700 shadow-2xs'
+                                              : 'text-slate-600 hover:text-slate-900'
+                                          }"
+                                        >
+                                          ${cat}
+                                        </button>
+                                      `;
+                                    })
+                                    .join('')}
+                                </div>
+                              </div>
+
+                              <div class="flex flex-wrap gap-1.5">
+                                ${artScaleSizes
+                                  .map((sz) => {
+                                    const active = artEntry.sizes.includes(sz);
+                                    return `
+                                      <button
+                                        type="button"
+                                        onclick="toggleArticleSize('${buyer.id}', '${escapeHtml(cfg.colour)}', '${escapeHtml(art)}', '${escapeHtml(sz)}')"
+                                        class="min-w-[38px] px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                                          active
+                                            ? 'bg-slate-900 text-white border-slate-900'
+                                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                                        }"
+                                      >
+                                        ${escapeHtml(sz)}
+                                      </button>
+                                    `;
+                                  })
+                                  .join('')}
+                              </div>
+                            </div>
+                          `;
+                        })
+                        .join('')}
+                    </div>
+                  `
+                }
+              </div>
+            </div>
+
+            <!-- STEP 3: QUANTITY ENTRY & MATRIX -->
+            <div class="space-y-4 pt-2 border-t border-slate-100">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">3. Quantity Entry & Matrix</h3>
+                  <p class="text-xs text-slate-500">Use Ratio Mode for set distributions, or Manual Mode for blank direct cell entry.</p>
+                </div>
+
+                <!-- Mode Toggle -->
+                <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+                  <button
+                    type="button"
+                    onclick="switchQuantityMode('${buyer.id}', '${escapeHtml(cfg.colour)}', 'ratio')"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                      cfg.mode === 'ratio'
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }"
+                  >
+                    <i class="fa-solid fa-calculator"></i>
+                    <span>Ratio Mode</span>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="switchQuantityMode('${buyer.id}', '${escapeHtml(cfg.colour)}', 'manual')"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                      cfg.mode === 'manual'
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }"
+                  >
+                    <i class="fa-solid fa-table-cells"></i>
+                    <span>Manual Mode</span>
+                  </button>
+                </div>
+              </div>
+
+              ${
+                cfg.mode === 'ratio'
+                  ? `
+                  <!-- RATIO MODE CONTROLS -->
+                  <div class="rounded-xl bg-indigo-50/50 border border-indigo-100 p-4 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+                      <div class="sm:col-span-4">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">
+                          Ratio Pattern (${escapeHtml(unionSizes.join(' : '))})
+                        </label>
+                        <input
+                          type="text"
+                          value="${escapeHtml(ratioStr)}"
+                          onchange="updateRatioString('${buyer.id}', '${escapeHtml(cfg.colour)}', this.value)"
+                          placeholder="e.g. 1:1:1:1"
+                          class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        />
+                      </div>
+
+                      <div class="sm:col-span-4">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">
+                          Qty - Sets Multiplier
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          value="${cfg.ratioSets}"
+                          oninput="updateRatioSets('${buyer.id}', '${escapeHtml(cfg.colour)}', this.value)"
+                          class="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        />
+                      </div>
+
+                      <div class="sm:col-span-4">
+                        <div class="flex flex-wrap gap-1.5">
+                          ${unionSizes
+                            .map(
+                              (sz) => `
+                              <div class="flex-1 min-w-[52px]">
+                                <span class="block text-[10px] font-bold text-center text-slate-500 mb-0.5">${escapeHtml(sz)}</span>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  value="${cfg.ratios[sz] ?? 1}"
+                                  oninput="updateSingleSizeRatio('${buyer.id}', '${escapeHtml(cfg.colour)}', '${escapeHtml(sz)}', this.value)"
+                                  class="w-full px-2 py-1.5 text-xs font-bold text-center bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                />
+                              </div>
+                            `
+                            )
+                            .join('')}
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Auto Display Matrix -->
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-indigo-800">
+                          <i class="fa-solid fa-bolt mr-1"></i> Auto-Calculated Matrix Preview
+                        </span>
+                        <span class="text-xs text-slate-500">Formula: Size Ratio × ${cfg.ratioSets} Sets</span>
+                      </div>
+
+                      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                          <thead>
+                            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                              <th class="py-2.5 px-4 font-bold">Article</th>
+                              ${unionSizes.map((sz) => `<th class="py-2.5 px-3 font-bold text-center">${escapeHtml(sz)}</th>`).join('')}
+                              <th class="py-2.5 px-4 font-bold text-right bg-slate-100/70">Total</th>
+                            </tr>
+                          </thead>
+                          <tbody class="divide-y divide-slate-100">
+                            ${cfg.articles
+                              .map(
+                                (art) => `
+                                <tr>
+                                  <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(art)}</td>
+                                  ${unionSizes
+                                    .map((sz) => {
+                                      const cellVal = computed.matrix[art][sz];
+                                      if (cellVal === null) {
+                                        return `<td class="py-2.5 px-3 text-center text-slate-300 bg-slate-50/60 select-none">—</td>`;
+                                      }
+                                      return `<td class="py-2.5 px-3 text-center font-medium text-slate-700">${cellVal}</td>`;
+                                    })
+                                    .join('')}
+                                  <td class="py-2.5 px-4 text-right font-bold text-slate-900 bg-slate-50/70">
+                                    ${computed.rowTotals[art]}
+                                  </td>
+                                </tr>
+                              `
+                              )
+                              .join('')}
+                          </tbody>
+                          <tfoot>
+                            <tr class="bg-slate-50 border-t border-slate-200 font-bold text-slate-900">
+                              <td class="py-2.5 px-4">Total</td>
+                              ${unionSizes.map((sz) => `<td class="py-2.5 px-3 text-center">${computed.colTotals[sz]}</td>`).join('')}
+                              <td class="py-2.5 px-4 text-right text-indigo-700 bg-indigo-50/70">${computed.grandTotal}</td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                `
+                  : `
+                  <!-- MANUAL MODE MATRIX (CLEAN EMPTY INPUTS + PER-ARTICLE SIZE AWARENESS) -->
+                  <div class="space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-slate-700">
+                        <i class="fa-regular fa-pen-to-square mr-1 text-indigo-600"></i>
+                        Manual Entry Matrix — Enter exact quantities per Article & Size
+                      </span>
+                      <button
+                        type="button"
+                        onclick="clearManualMatrixCells('${buyer.id}', '${escapeHtml(cfg.colour)}')"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:text-red-600 bg-slate-100 hover:bg-red-50 rounded-lg border border-slate-200 transition cursor-pointer"
+                      >
+                        <i class="fa-solid fa-eraser text-[10px]"></i>
+                        <span>Clear Cells</span>
+                      </button>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                          <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                            <th class="py-2.5 px-4 font-bold">Article</th>
+                            ${unionSizes.map((sz) => `<th class="py-2.5 px-3 font-bold text-center">${escapeHtml(sz)}</th>`).join('')}
+                            <th class="py-2.5 px-4 font-bold text-right bg-slate-100/70">Total</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                          ${cfg.articles
+                            .map((art) => {
+                              const allowedSizes = getArticleSizes(cfg, art);
+                              return `
+                              <tr>
+                                <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(art)}</td>
+                                ${unionSizes
+                                  .map((sz) => {
+                                    if (!allowedSizes.includes(sz)) {
+                                      return `<td class="py-2 px-2 text-center text-slate-300 bg-slate-50/70 select-none text-xs">—</td>`;
+                                    }
+                                    const rawCellVal = cfg.manualMatrix?.[art]?.[sz];
+                                    const inputVal =
+                                      rawCellVal === '' || rawCellVal === undefined || rawCellVal === null
+                                        ? ''
+                                        : rawCellVal;
+                                    return `
+                                      <td class="py-2 px-2 text-center">
+                                        <input
+                                          type="number"
+                                          min="0"
+                                          placeholder="0"
+                                          value="${inputVal}"
+                                          oninput="updateManualCell('${buyer.id}', '${escapeHtml(cfg.colour)}', '${escapeHtml(art)}', '${escapeHtml(sz)}', this.value)"
+                                          class="w-20 sm:w-24 px-2.5 py-1.5 text-center font-bold text-slate-900 placeholder:text-slate-300 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                        />
+                                      </td>
+                                    `;
+                                  })
+                                  .join('')}
+                                <td id="manual-row-total-${escapeHtml(art)}" class="py-2.5 px-4 text-right font-bold text-slate-900 bg-slate-50/70">
+                                  ${computed.rowTotals[art]}
+                                </td>
+                              </tr>
+                            `;
+                            })
+                            .join('')}
+                        </tbody>
+                        <tfoot>
+                          <tr class="bg-slate-50 border-t border-slate-200 font-bold text-slate-900">
+                            <td class="py-2.5 px-4">Total</td>
+                            ${unionSizes
+                              .map(
+                                (sz) =>
+                                  `<td id="manual-col-total-${escapeHtml(sz)}" class="py-2.5 px-3 text-center">${computed.colTotals[sz]}</td>`
+                              )
+                              .join('')}
+                            <td id="manual-grand-total" class="py-2.5 px-4 text-right text-indigo-700 bg-indigo-50/70">
+                              ${computed.grandTotal}
+                            </td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                  </div>
+                `
+              }
+
+              <!-- Save Action Bar -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <span class="text-xs text-slate-500">
+                  Save this colour to lock it into ${escapeHtml(buyer.name || 'Buyer')}'s order summary list below.
+                </span>
+                <button
+                  type="button"
+                  onclick="saveColourConfig('${buyer.id}', '${escapeHtml(cfg.colour)}')"
+                  class="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition cursor-pointer"
+                >
+                  <i class="fa-solid fa-check"></i>
+                  <span>Save & Add ${escapeHtml(cfg.colour)} to List</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SAVED COLOURS LIST FOR THIS BUYER -->
+          <div class="space-y-3 pt-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                Saved Colour Entries for ${escapeHtml(buyer.name || 'Buyer')} (${savedConfigs.length})
+              </h3>
+              <span class="text-xs text-slate-500">Click EDIT on any card to modify its quantities</span>
+            </div>
+
+            ${
+              savedConfigs.length === 0
+                ? `<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-6 text-center text-xs text-slate-500">
+                    No colours saved yet for ${escapeHtml(buyer.name || 'Buyer')}. Configure a colour above and click <strong>Save & Add to List</strong>.
+                  </div>`
+                : `<div class="grid grid-cols-1 gap-4">
+                    ${savedConfigs.map((sc) => renderSavedColourCard(buyer, sc)).join('')}
+                  </div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Render a Saved Colour Card
+     */
+    function renderSavedColourCard(buyer, cfg) {
+      const style = getColourStyle(cfg.colour);
+      const computed = computeConfigMatrix(cfg);
+      const unionSizes = computed.unionSizes;
+      const grouping = cfg.articleGrouping || 'combined';
+      const articlesLabel =
+        grouping === 'combined' ? cfg.articles.join(' + ') : cfg.articles.join(', ');
+
+      return `
+        <div class="rounded-xl border border-emerald-200 bg-white shadow-2xs overflow-hidden fade-in">
+          <!-- Saved Card Header -->
+          <div class="px-4 py-3 bg-emerald-50/60 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${style.bg} ${style.text} ${style.border}">
+                <span class="w-2 h-2 rounded-full ${style.dot}"></span>
+                ${escapeHtml(cfg.colour)}
+              </span>
+              <span class="text-xs sm:text-sm font-bold text-slate-800">${escapeHtml(articlesLabel)}</span>
+              <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-white border border-slate-200 text-slate-600">
+                ${grouping === 'combined' ? 'Combined Set' : 'Separate Items'}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="editColourConfig('${buyer.id}', '${escapeHtml(cfg.colour)}')"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg shadow-2xs transition cursor-pointer"
+              >
+                <i class="fa-solid fa-pen text-[10px]"></i>
+                <span>EDIT</span>
+              </button>
+              ${
+                buyer.configs.length > 1
+                  ? `<button
+                      type="button"
+                      onclick="removeColourFromBuyer('${buyer.id}', '${escapeHtml(cfg.colour)}')"
+                      class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                      title="Remove colour"
+                    >
+                      <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>`
+                  : ''
+              }
+            </div>
+          </div>
+
+          <!-- Saved Matrix Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th class="py-2 px-4 font-semibold">Article</th>
+                  ${unionSizes.map((sz) => `<th class="py-2 px-3 font-semibold text-center">${escapeHtml(sz)}</th>`).join('')}
+                  <th class="py-2 px-4 font-semibold text-right bg-slate-100/70">Total</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${cfg.articles
+                  .map(
+                    (art) => `
+                    <tr>
+                      <td class="py-2 px-4 font-semibold text-slate-800">${escapeHtml(art)}</td>
+                      ${unionSizes
+                        .map((sz) => {
+                          const cellVal = computed.matrix[art][sz];
+                          if (cellVal === null) {
+                            return `<td class="py-2 px-3 text-center text-slate-300 bg-slate-50/60 select-none">—</td>`;
+                          }
+                          return `<td class="py-2 px-3 text-center text-slate-700 font-medium">${cellVal}</td>`;
+                        })
+                        .join('')}
+                      <td class="py-2 px-4 text-right font-bold text-slate-900 bg-slate-50/70">
+                        ${computed.rowTotals[art]}
+                      </td>
+                    </tr>
+                  `
+                  )
+                  .join('')}
+              </tbody>
+              <tfoot>
+                <tr class="bg-slate-50 border-t border-slate-200 font-bold text-slate-900">
+                  <td class="py-2 px-4">Total</td>
+                  ${unionSizes.map((sz) => `<td class="py-2 px-3 text-center">${computed.colTotals[sz]}</td>`).join('')}
+                  <td class="py-2 px-4 text-right text-emerald-700 bg-emerald-50/60">${computed.grandTotal}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Render Section 3: Final Combined Display (Consolidated by Colour + Expandable Buyer Breakdown)
+     */
+    function renderFinalCombinedDisplay() {
+      const container = document.getElementById('final-combined-container');
+      if (!container) return;
+
+      const consolidated = buildConsolidatedByColour();
+      if (consolidated.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-sm text-slate-500">No colours configured yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = consolidated
+        .map((group) => {
+          const style = getColourStyle(group.colour);
+          const isExpanded = !!state.expandedFinalColours[group.colour];
+          const buyerNames = group.buyerBreakdown.map((b) => b.buyerName).join(' + ');
+
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+              <!-- Consolidated Card Header -->
+              <div class="px-5 py-4 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border ${style.bg} ${style.text} ${style.border}">
+                    <span class="w-2.5 h-2.5 rounded-full ${style.dot}"></span>
+                    ${escapeHtml(group.colour)}
+                  </span>
+                  <div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-900">
+                      Combined Total: <span class="text-indigo-600">${group.grandTotal} pcs</span>
+                    </div>
+                    <div class="text-xs text-slate-500">
+                      Buyers included (${group.buyerBreakdown.length}): <strong class="text-slate-700">${escapeHtml(buyerNames)}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onclick="toggleFinalColourExpand('${escapeHtml(group.colour)}')"
+                  class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl border transition cursor-pointer ${
+                    isExpanded
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+                  }"
+                >
+                  <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
+                  <span>${isExpanded ? 'Hide Buyer-wise Details' : 'Expand Buyer-wise Details'}</span>
+                </button>
+              </div>
+
+              <!-- Consolidated Matrix Table -->
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                      <th class="py-2.5 px-5 font-bold">Article</th>
+                      ${group.sizes.map((sz) => `<th class="py-2.5 px-3 font-bold text-center">${escapeHtml(sz)}</th>`).join('')}
+                      <th class="py-2.5 px-5 font-bold text-right bg-slate-100/80">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${group.articles
+                      .map(
+                        (art) => `
+                        <tr>
+                          <td class="py-2.5 px-5 font-semibold text-slate-800">${escapeHtml(art)}</td>
+                          ${group.sizes
+                            .map(
+                              (sz) => `
+                              <td class="py-2.5 px-3 text-center font-semibold text-slate-700">
+                                ${group.matrix[art]?.[sz] || 0}
+                              </td>
+                            `
+                            )
+                            .join('')}
+                          <td class="py-2.5 px-5 text-right font-bold text-slate-900 bg-slate-50/70">
+                            ${group.rowTotals[art] || 0}
+                          </td>
+                        </tr>
+                      `
+                      )
+                      .join('')}
+                  </tbody>
+                  <tfoot>
+                    <tr class="bg-slate-100/70 border-t border-slate-200 font-bold text-slate-900">
+                      <td class="py-2.5 px-5">Combined Total</td>
+                      ${group.sizes.map((sz) => `<td class="py-2.5 px-3 text-center">${group.colTotals[sz] || 0}</td>`).join('')}
+                      <td class="py-2.5 px-5 text-right text-indigo-700 bg-indigo-50">${group.grandTotal}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <!-- Expandable Buyer-wise Details Drawer -->
+              ${
+                isExpanded
+                  ? `
+                  <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200 space-y-4 fade-in">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-600">
+                      Buyer-wise Breakdown for ${escapeHtml(group.colour)}
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      ${group.buyerBreakdown
+                        .map(
+                          (b) => `
+                          <div class="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
+                            <div class="px-3.5 py-2.5 bg-slate-100/80 border-b border-slate-200 flex items-center justify-between gap-2">
+                              <span class="text-xs font-bold text-slate-900">
+                                <i class="fa-solid fa-user text-indigo-600 mr-1.5"></i>${escapeHtml(b.buyerName)}
+                              </span>
+                              <div class="flex items-center gap-1.5">
+                                <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-white border border-slate-200 text-slate-600">
+                                  ${b.articleGrouping === 'combined' ? 'Set' : 'Separate'}
+                                </span>
+                                <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-indigo-100 text-indigo-700">
+                                  ${escapeHtml(b.mode)}
+                                </span>
+                              </div>
+                            </div>
+                            <div class="overflow-x-auto">
+                              <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                  <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                                    <th class="py-2 px-3 font-semibold">Article</th>
+                                    ${b.sizes.map((sz) => `<th class="py-2 px-2 font-semibold text-center">${escapeHtml(sz)}</th>`).join('')}
+                                    <th class="py-2 px-3 font-semibold text-right">Total</th>
+                                  </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                  ${b.articles
+                                    .map(
+                                      (art) => `
+                                      <tr>
+                                        <td class="py-1.5 px-3 font-medium text-slate-800">${escapeHtml(art)}</td>
+                                        ${b.sizes
+                                          .map(
+                                            (sz) =>
+                                              `<td class="py-1.5 px-2 text-center text-slate-600">${b.matrix[art]?.[sz] || 0}</td>`
+                                          )
+                                          .join('')}
+                                        <td class="py-1.5 px-3 text-right font-bold text-slate-900">${b.rowTotals[art] || 0}</td>
+                                      </tr>
+                                    `
+                                    )
+                                    .join('')}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        `
+                        )
+                        .join('')}
+                    </div>
+                  </div>
+                `
+                  : ''
+              }
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * Close open colour dropdown on outside click
+     */
+    document.addEventListener('click', () => {
+      if (state.openColourDropdownBuyerId !== null) {
+        state.openColourDropdownBuyerId = null;
+        renderBuyersSetup();
+      }
+    });
+
+    /**
+     * Initialize App on Window Load
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadExampleData(true);
+    });
+  </script>
+</body>
+</html>
